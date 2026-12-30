@@ -6,7 +6,7 @@ product = ["core/include", "core/src", "external/taktwerk/include"]   # the libr
 exempt = ["external", "build/include", "build/external"]   # taktwerk, the generated version.hpp
 
 [planted]
-source = "core/src/view/layout.cpp"
+source = "core/src/log/logger.cpp"
 
 [builds.variables]
 LOGW_HEMMWERK = "ON"
@@ -25,7 +25,7 @@ entry_points = [
     { function = "logw::Logger<4U>::set_min_level", header = "logw/log/logger.hpp" },
     { function = "logw::Logger<4U>::set_enabled_levels", header = "logw/log/logger.hpp" },
 ]
-files = ["core/include/logw/log/logger.hpp"]
+files = ["core/include/logw/log/logger.hpp", "core/src/log/logger.cpp"]
 
 # The parsers of text from other programs and of files that anybody may have made.
 [[fuzz.target]]
