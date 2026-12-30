@@ -9,6 +9,7 @@
 #include "logw/log/columns.hpp"
 #include "logw/text/width.hpp"
 #include "logw/view/log_view.hpp"
+#include "takt/numeric/integer.hpp"
 
 namespace logw {
 namespace {
@@ -228,7 +229,7 @@ void draw_separator(const LogStore& store, const Layout& layout, const ComposeOp
     if (dropped > 0U) {
         const CountText count{format_count(dropped)};
         const std::uint32_t label_columns{
-            static_cast<std::uint32_t>(kDroppedPrefix.size() + count.length + kDroppedSuffix.size())};
+            takt::saturating_narrow<std::uint32_t>(kDroppedPrefix.size() + count.length + kDroppedSuffix.size())};
         if ((static_cast<std::uint64_t>(label_columns) + 4U) <= rect.columns) {
             std::array<char, kDroppedLabelCapacity> label{};
             std::size_t position{0U};

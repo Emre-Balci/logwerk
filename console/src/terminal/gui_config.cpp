@@ -18,6 +18,7 @@
 #include "logw/view/banner.hpp"
 #include "takt/containers/span.hpp"
 #include "takt/file/whole_file.hpp"
+#include "takt/numeric/integer.hpp"
 #include "takt/protocol/text.hpp"
 
 namespace logw {
@@ -262,7 +263,7 @@ struct SeenKeys final {
     if (!parse_bounded(value, 1U, kMaxHistoryLines, number)) {
         return takt::Status::kInvalidArgument;
     }
-    config.history = number;
+    config.history = takt::saturating_narrow<std::size_t>(number);
     return takt::Status::kOk;
 }
 

@@ -120,7 +120,7 @@ TEST_CASE(text_sanitize_removes_bidi_controls_and_separators) {
 
 TEST_CASE(text_sanitize_escape_length_limit) {
     // A CSI of exactly kMaxEscapeLength bytes (ESC, '[', 253 parameters, 'm') is removed whole.
-    CHECK(logw::kMaxEscapeLength == 256U);
+    static_assert(logw::kMaxEscapeLength == 256U, "the lengths below are made for this limit");
     const std::string params253(253U, '1');
     const std::string params254(254U, '1');
     check_sanitized("\x1b[" + params253 + "mz", "z");

@@ -23,6 +23,7 @@
 #include "logw/view/log_view.hpp"
 #include "logw/view/style.hpp"
 #include "takt/core/status.hpp"
+#include "takt/numeric/integer.hpp"
 
 namespace logw {
 
@@ -84,11 +85,11 @@ private:
 /// The level rows' widest form, for names @p name_width cells wide: name, count, time and at least 8 cells of
 /// message (name_width + 1 + kCountWidth + 1 + kTimeOfDayWidth + 1 + 8).
 [[nodiscard]] constexpr std::uint32_t level_row_full_columns(const std::size_t name_width) noexcept {
-    return static_cast<std::uint32_t>(name_width + 1U + kCountWidth + 1U + kTimeOfDayWidth + 1U + 8U);
+    return takt::saturating_narrow<std::uint32_t>(name_width + 1U + kCountWidth + 1U + kTimeOfDayWidth + 1U + 8U);
 }
 /// The level rows' middle form: name, count and the message (name_width + 1 + kCountWidth + 1).
 [[nodiscard]] constexpr std::uint32_t level_row_short_columns(const std::size_t name_width) noexcept {
-    return static_cast<std::uint32_t>(name_width + 1U + kCountWidth + 1U);
+    return takt::saturating_narrow<std::uint32_t>(name_width + 1U + kCountWidth + 1U);
 }
 /// Both for the built-in levels' names (kLevelNameWidth).
 inline constexpr std::uint32_t kLevelRowFullColumns{level_row_full_columns(kLevelNameWidth)};

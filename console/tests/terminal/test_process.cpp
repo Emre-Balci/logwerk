@@ -86,10 +86,12 @@ void close_test_socket(Socket& socket) {
 }
 #endif
 
+constexpr socklen_t kAddressSize{sizeof(sockaddr_in)};
+
 /// The port of @p socket's own end (getsockname()) or of its peer (getpeername()); 0 when it cannot be read.
 std::uint16_t port_of(const Socket socket, const bool peer) {
     sockaddr_in address{};
-    socklen_t length{static_cast<socklen_t>(sizeof(address))};
+    socklen_t length{kAddressSize};
     // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): the socket calls take the generic sockaddr.
     auto* const generic{reinterpret_cast<sockaddr*>(&address)};
     const int got{peer ? ::getpeername(socket, generic, &length) : ::getsockname(socket, generic, &length)};
@@ -104,8 +106,7 @@ Socket listen_here(std::uint16_t& port) {
     address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
     // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): the socket calls take the generic sockaddr.
     const auto* const generic{reinterpret_cast<const sockaddr*>(&address)};
-    if ((listener == kNoSocket) || (::bind(listener, generic, static_cast<socklen_t>(sizeof(address))) != 0) ||
-        (::listen(listener, 4) != 0)) {
+    if ((listener == kNoSocket) || (::bind(listener, generic, kAddressSize) != 0) || (::listen(listener, 4) != 0)) {
         close_test_socket(listener);
         return kNoSocket;
     }
@@ -171,7 +172,7 @@ TEST_CASE(process_owns_only_its_own_connections) {
     address.sin_port = htons(server_port);
     address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
     // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): the socket calls take the generic sockaddr.
-    REQUIRE(::connect(mine, reinterpret_cast<const sockaddr*>(&address), static_cast<socklen_t>(sizeof(address))) == 0);
+    REQUIRE(::connect(mine, reinterpret_cast<const sockaddr*>(&address), kAddressSize) == 0);
     Socket accepted_mine{accept_within(listener, 5U)};
     CHECK(!child.owns_connection(port_of(mine, false), server_port));
     CHECK(!child.owns_connection(static_cast<std::uint16_t>(child_port + 1U), server_port));

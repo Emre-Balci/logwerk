@@ -16,6 +16,7 @@
 
 #include "logw/view/layout.hpp"
 #include "takt/core/status.hpp"
+#include "takt/numeric/integer.hpp"
 
 namespace logw {
 
@@ -32,7 +33,7 @@ struct Banner final {
     std::uint32_t columns{0U};       ///< The greatest display_width() of the lines.
 
     [[nodiscard]] Size size() const noexcept {
-        return Size{columns, static_cast<std::uint32_t>(lines.size())};
+        return Size{columns, takt::saturating_narrow<std::uint32_t>(lines.size())};
     }
 
     [[nodiscard]] bool empty() const noexcept {

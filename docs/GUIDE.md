@@ -896,7 +896,7 @@ build\msvc-debug\console\logwerk.exe demo
 ```
 
 Presets: `gcc-debug`, `gcc-release`, `clang-debug`, `clang-release`, `asan`, `tsan`, `tidy` (Linux);
-`gcc-debug-32`, `gcc-release-32` (32-bit x86 Linux, without the GUI: `g++ -m32`, needs `g++-multilib` and glibc 2.34 or
+`gcc-debug-32`, `gcc-release-32` (32-bit x86 Linux, without the GUI and SSH: `g++ -m32`, needs `g++-multilib` and glibc 2.34 or
 later); `msvc-debug`, `msvc-release`, `msvc-asan` (Windows). Every build is warning-free (`-Werror`, `/WX`).
 
 What is built depends on what is there: the GUI needs the X11 and OpenGL headers on Linux (`LOGW_BUILD_GUI`), SSH needs
