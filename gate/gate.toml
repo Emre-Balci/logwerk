@@ -1,0 +1,54 @@
+# Settings of logwerk for the merge gate. What is not here comes from hemmwerk/defaults/gate.toml, which also explains
+# every setting.
+
+[code]
+product = ["core/include", "core/src", "external/taktwerk/include"]   # the library that applications link; the terminal and the GUI have CI only
+exempt = ["external", "build/include", "build/external"]   # taktwerk, the generated version.hpp
+
+[planted]
+source = "core/src/view/layout.cpp"
+
+[builds.variables]
+LOGW_HEMMWERK = "ON"
+LOGW_BUILD_CONSOLE = "OFF"
+LOGW_BUILD_GUI = "OFF"
+LOGW_PICTURES = "OFF"
+LOGW_SSH = "OFF"
+LOGW_STATIC = "OFF"
+
+[realtime]
+# What an application's threads call. log() and its short forms are templates, so Clang checks them where the core
+# instantiates them (core/src/log/logger.cpp); these prove that the marks are there.
+entry_points = [
+    { function = "logw::Logger<4U>::enabled", header = "logw/log/logger.hpp" },
+    { function = "logw::Logger<4U>::dropped", header = "logw/log/logger.hpp" },
+    { function = "logw::Logger<4U>::set_min_level", header = "logw/log/logger.hpp" },
+    { function = "logw::Logger<4U>::set_enabled_levels", header = "logw/log/logger.hpp" },
+]
+files = ["core/include/logw/log/logger.hpp"]
+
+# The parsers of text from other programs and of files that anybody may have made.
+[[fuzz.target]]
+name = "line_format"
+files = ["core/src/log/line_format.cpp", "core/include/logw/log/line_format.hpp", "fuzz/fuzz_line_format.cpp"]
+
+[[fuzz.target]]
+name = "levels"
+files = ["core/src/level/level_file.cpp", "core/include/logw/level/level_set.hpp", "fuzz/fuzz_levels.cpp"]
+
+[[fuzz.target]]
+name = "theme"
+files = ["core/src/view/theme_file.cpp", "core/include/logw/view/theme.hpp", "fuzz/fuzz_theme.cpp"]
+
+[[fuzz.target]]
+name = "text"
+files = [
+    "core/src/text/sanitize.cpp", "core/src/text/width.cpp", "core/src/view/banner.cpp", "core/src/log/takt_bridge.cpp",
+    "fuzz/fuzz_text.cpp",
+]
+
+[off]
+stack = "the core starts no threads"
+config = "the core reads the files that its caller names, and has none of its own"
+mutation = "the tests are one program, not one for each source file"
+simulation = "there is nothing to simulate"

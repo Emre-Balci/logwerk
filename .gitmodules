@@ -1,0 +1,18 @@
+[submodule "external/taktwerk"]
+	path = external/taktwerk
+	url = https://github.com/Emre-Balci/taktwerk.git
+[submodule "external/letterwerk"]
+	path = external/letterwerk
+	url = https://github.com/Emre-Balci/letterwerk.git
+[submodule "external/imgui"]
+	path = external/imgui
+	url = https://github.com/ocornut/imgui.git
+[submodule "external/glfw"]
+	path = external/glfw
+	url = https://github.com/glfw/glfw.git
+[submodule "external/libssh2"]
+	path = external/libssh2
+	url = https://github.com/libssh2/libssh2.git
+[submodule "hemmwerk"]
+	path = hemmwerk
+	url = https://github.com/Emre-Balci/hemmwerk.git

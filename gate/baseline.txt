@@ -1,0 +1,17 @@
+# Old findings, one per line: check | rule | file | source line. An entry stops working when its line changes, so
+# whoever touches the line fixes the finding. checks/baseline.py of the gate writes this file. The gate refuses new entries.
+findings | readability-avoid-nested-conditional-operator | core/src/text/width.cpp | : ((first == 0xEDU) ? ((second >= 0x80U) && (second <= 0x9FU))
+findings | readability-avoid-nested-conditional-operator | core/src/text/width.cpp | : ((first == 0xF4U) ? ((second >= 0x80U) && (second <= 0x8FU))
+findings | readability-avoid-nested-conditional-operator | core/src/view/banner.cpp | (min_log_rows < 1U) ? 1U : ((min_log_rows > kMaxMinLogRows) ? kMaxMinLogRows : min_log_rows)};
+findings | readability-avoid-nested-conditional-operator | core/src/view/banner.cpp | : ((picture.columns > text.columns) ? picture.columns : text.columns)};
+findings | readability-avoid-nested-conditional-operator | core/src/view/banner.cpp | const std::size_t rows{side ? ((picture_rows_count > text_rows_count) ? picture_rows_count : text_rows_count)
+findings | readability-function-cognitive-complexity | core/src/level/level_file.cpp | takt::Status parse_levels(const std::string_view text, LevelSet& levels, std::size_t& error_line) noexcept {
+findings | readability-function-cognitive-complexity | core/src/level/level_set.cpp | takt::Status LevelSet::assign(const std::array<LevelInfo, kMaxLevels>& infos,
+findings | readability-function-cognitive-complexity | core/src/log/line_format.cpp | [[nodiscard]] bool match_pattern(const LineFormat& format, const LevelSet& levels, const Pattern& pattern,
+findings | readability-function-cognitive-complexity | core/src/log/line_format.cpp | [[nodiscard]] takt::Status parse_pattern(const std::string_view text, Pattern& pattern,
+findings | readability-function-cognitive-complexity | core/src/log/line_format.cpp | takt::Status parse_line_format(const std::string_view text, LineFormat& format, std::size_t& error_line,
+findings | readability-function-cognitive-complexity | core/src/text/width.cpp | char32_t decode_utf8(const std::string_view text, std::size_t& position) noexcept {
+findings | readability-function-cognitive-complexity | core/src/view/banner.cpp | Size fit_picture_with_text(const Size image, const Size screen, const Size text, const BannerLayout layout,
+findings | readability-function-cognitive-complexity | core/src/view/banner.cpp | takt::Status join_banners(const Banner& picture, const Banner& text, const BannerLayout layout, Banner& out) noexcept {
+findings | readability-function-cognitive-complexity | core/src/view/banner.cpp | takt::Status parse_banner(const std::string_view text, Banner& banner) noexcept {
+findings | readability-function-cognitive-complexity | core/src/view/theme_file.cpp | takt::Status parse_appearance(const std::string_view text, Appearance& appearance, std::size_t& error_line) noexcept {

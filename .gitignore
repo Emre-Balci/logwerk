@@ -1,0 +1,11 @@
+build/
+out/
+.cache/
+compile_commands.json
+*.swp
+.vs/
+.vscode/
+CMakeUserPresets.json
+
+# Your own log files, banners and pictures for trying the tools: keep them under local/.
+local/

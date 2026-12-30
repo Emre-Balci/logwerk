@@ -1,0 +1,25 @@
+# Violations of logwerk. The shared ones are in hemmwerk/defaults/violations.toml, which also explains the format.
+
+[[violation]]
+check = "tests"
+arguments = ["gate-gcc-release"]
+what = "test that fails"
+append = "core/tests/view/test_layout.cpp"
+code = '''
+#include <string_view>
+TEST_CASE(planted) {
+    const std::string_view planted_text{"not empty"};
+    CHECK(planted_text.empty());
+}
+'''
+expect = 'logw_core_tests\.view fails in the gate-gcc-release build'
+
+[[violation]]
+check = "fuzz"
+arguments = ["--seconds", "30"]
+commit = true
+what = "missing length check in the UTF-8 decoder"
+replace = "core/src/text/width.cpp"
+find = "(first <= 0xDFU) && (remaining >= 2U)"
+code = "(first <= 0xDFU) && (remaining >= 1U)"
+expect = 'fuzz/fuzz_text\.cpp: .*; repeat it with fuzz_text'

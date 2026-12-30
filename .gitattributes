@@ -1,0 +1,11 @@
+# Sources are edited on Windows and built on Windows and in WSL: keep LF everywhere.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+# Pictures (banner images, screenshots in the docs) are compared or shown byte for byte.
+*.bmp binary
+*.gif binary
+*.ico binary
+*.jpeg binary
+*.jpg binary
+*.png binary

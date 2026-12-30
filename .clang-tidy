@@ -1,0 +1,138 @@
+# clang-tidy approximates a subset of MISRA C++:2023 / AUTOSAR rules. It is NOT a MISRA checker;
+# compliance must be confirmed with a qualified tool. The checks and options are taktwerk's, adapted to
+# logwerk being an application library: heap (std::string, std::vector) is allowed off the producers' path
+# (AGENTS.md, "Rules"), so cppcoreguidelines-owning-memory is off. Only logwerk's own headers are checked;
+# external/taktwerk is checked in its own repository (see HeaderFilterRegex below).
+Checks: >
+  -*,
+  bugprone-*,
+  cert-*,
+  clang-analyzer-*,
+  concurrency-*,
+  cppcoreguidelines-*,
+  hicpp-*,
+  misc-*,
+  modernize-*,
+  performance-*,
+  portability-*,
+  readability-*,
+  -bugprone-easily-swappable-parameters,
+  -cppcoreguidelines-avoid-magic-numbers,
+  -cppcoreguidelines-pro-bounds-constant-array-index,
+  -cppcoreguidelines-pro-type-reinterpret-cast,
+  -cppcoreguidelines-pro-bounds-pointer-arithmetic,
+  -cppcoreguidelines-owning-memory,
+  -cppcoreguidelines-avoid-do-while,
+  -misc-include-cleaner,
+  -misc-non-private-member-variables-in-classes,
+  -modernize-use-trailing-return-type,
+  -readability-identifier-length,
+  -readability-magic-numbers,
+  -bugprone-branch-clone,
+  -clang-analyzer-optin.performance.Padding,
+  -cppcoreguidelines-macro-usage,
+  -cppcoreguidelines-pro-bounds-array-to-pointer-decay,
+  -cppcoreguidelines-non-private-member-variables-in-classes,
+  -cppcoreguidelines-pro-type-vararg,
+  -hicpp-signed-bitwise,
+  -modernize-unary-static-assert,
+  -modernize-use-equals-delete,
+  -readability-avoid-const-params-in-decls,
+  -readability-make-member-function-const,
+  -cert-oop54-cpp,
+  -hicpp-deprecated-headers,
+  -hicpp-invalid-access-moved,
+  -hicpp-member-init,
+  -hicpp-no-array-decay,
+  -hicpp-uppercase-literal-suffix,
+  -hicpp-use-equals-delete,
+  -hicpp-vararg,
+  -misc-use-anonymous-namespace,
+  -cert-err33-c,
+  -cppcoreguidelines-macro-to-enum,
+  -modernize-macro-to-enum,
+  -cppcoreguidelines-avoid-non-const-global-variables,
+  -readability-simplify-boolean-expr,
+  -clang-analyzer-optin.core.EnumCastOutOfRange,
+  -readability-use-concise-preprocessor-directives
+
+# Why each disabled check is off (the order follows the list):
+# - bugprone-easily-swappable-parameters: functions take two values of the same type (width and height, x and
+#   y, columns and rows); naming the parameters is cheaper than a parameter struct for each pair.
+# - cppcoreguidelines-avoid-magic-numbers, readability-magic-numbers: escape sequences, colour codes,
+#   palettes and test data read better as literals; a value that repeats or has a meaning gets a k constant.
+# - cppcoreguidelines-pro-bounds-constant-array-index, -pro-bounds-pointer-arithmetic: the screen and line
+#   buffers are walked by index; the bounds are checked in the code.
+# - cppcoreguidelines-pro-type-reinterpret-cast: file contents are bytes (std::uint8_t) that the text code and
+#   the C library see as char, and back.
+# - cppcoreguidelines-owning-memory: logwerk is an application library, so heap and std::string/std::vector are
+#   allowed where the size comes from data (AGENTS.md); ownership is in containers and classes, raw pointers
+#   are non-owning views, and gsl::owner is not used.
+# - cppcoreguidelines-avoid-do-while: a loop that must run once reads better as do-while, and its body's
+#   variables stay in its scope.
+# - misc-include-cleaner: it is not in clang-tidy 10, and logwerk may include taktwerk's umbrella headers; the
+#   check would ask for the internal header behind every type instead.
+# - misc-non-private-member-variables-in-classes: options and colour structs are plain aggregates; accessors
+#   over them would add code without protecting an invariant.
+# - modernize-use-trailing-return-type: the style writes the return type first (AGENTS.md).
+# - readability-identifier-length: short names are conventional for coordinates (x, y), channels (r, g, b,
+#   a) and indices (i); the scopes are a few lines long.
+# - bugprone-branch-clone: error paths that differ in condition but return the same Status read better in
+#   order than as one condition.
+# - clang-analyzer-optin.performance.Padding: small structs keep the order of their meaning (r, g, b, a).
+# - cppcoreguidelines-macro-usage: the test harness (TEST_CASE, CHECK, REQUIRE) and the version macros are
+#   macros; the preprocessor compares the latter, and the header is generated.
+# - cppcoreguidelines-pro-bounds-array-to-pointer-decay: string literals and buffers are passed as pointers
+#   to taktwerk's file functions and to the C library (fwrite, printf in the tests).
+# - cppcoreguidelines-non-private-member-variables-in-classes: alias of the misc- check above.
+# - cppcoreguidelines-pro-type-vararg: C APIs are variadic (std::printf/std::snprintf in the tests and the
+#   command-line tool).
+# - hicpp-signed-bitwise: masks of C library flags are int, and their values are positive.
+# - modernize-unary-static-assert: static_assert keeps its message.
+# - modernize-use-equals-delete: the copy and move operations are deleted where they are declared, next to
+#   the other special members, so the rule of five stays visible.
+# - readability-avoid-const-params-in-decls: clang-tidy 10 reports const parameters of inline definitions.
+# - readability-make-member-function-const: methods that do I/O stay non-const even when they only read.
+# - cert-oop54-cpp and the hicpp- checks: aliases of bugprone-, cppcoreguidelines-, modernize- and
+#   readability- checks that are already on or off above, so each finding is reported once.
+# - misc-use-anonymous-namespace: TEST_CASE defines a static function per test (taktwerk's harness).
+# - cert-err33-c: the tests and the tool print with printf/fwrite and ignore the result; their output errors
+#   are not actionable.
+# - cppcoreguidelines-macro-to-enum, modernize-macro-to-enum: see cppcoreguidelines-macro-usage.
+# - cppcoreguidelines-avoid-non-const-global-variables: the test harness keeps its registry and counters in
+#   globals.
+# - readability-simplify-boolean-expr: it fires on conditions inside CHECK(...) and cannot rewrite a macro
+#   argument.
+# - clang-analyzer-optin.core.EnumCastOutOfRange: the tests cast out-of-range values on purpose to exercise
+#   the error path.
+
+WarningsAsErrors: '*'
+
+# - readability-use-concise-preprocessor-directives (clang-tidy 21): the code writes `#if defined(X)`, never
+#   `#ifdef X`, so that every condition reads the same whether it tests one macro or several.
+# Only this repository's code: external/taktwerk is third-party here. The tests are in core/tests.
+HeaderFilterRegex: '.*/(core|console|gui)/(include|src|tests)/.*'
+
+CheckOptions:
+  - { key: readability-identifier-naming.NamespaceCase,          value: lower_case }
+  - { key: readability-identifier-naming.ClassCase,              value: CamelCase }
+  - { key: readability-identifier-naming.StructCase,             value: CamelCase }
+  - { key: readability-identifier-naming.EnumCase,               value: CamelCase }
+  - { key: readability-identifier-naming.EnumConstantCase,       value: aNy_CasE }  # kAnsi256: digits after the k
+  - { key: readability-identifier-naming.EnumConstantPrefix,     value: k }
+  - { key: readability-identifier-naming.FunctionCase,           value: lower_case }
+  - { key: readability-identifier-naming.MethodCase,             value: lower_case }
+  - { key: readability-identifier-naming.VariableCase,           value: lower_case }
+  - { key: readability-identifier-naming.ParameterCase,          value: lower_case }
+  - { key: readability-identifier-naming.PrivateMemberCase,      value: lower_case }
+  - { key: readability-identifier-naming.PrivateMemberSuffix,    value: _ }
+  - { key: readability-identifier-naming.ConstexprVariableCase,  value: CamelCase }
+  - { key: readability-identifier-naming.ConstexprVariablePrefix, value: k }
+  - { key: readability-identifier-naming.TemplateParameterCase,  value: CamelCase }
+  - { key: readability-identifier-naming.GlobalConstantCase,     value: CamelCase }
+  - { key: readability-identifier-naming.GlobalConstantPrefix,   value: k }
+  - { key: readability-identifier-naming.ClassMemberCase,        value: lower_case }
+  - { key: readability-identifier-naming.ClassMemberSuffix,      value: _ }
+  - { key: readability-function-cognitive-complexity.Threshold,  value: 25 }
+  - { key: readability-function-cognitive-complexity.IgnoreMacros, value: true }
+  - { key: misc-const-correctness.AnalyzeReferences,            value: false }

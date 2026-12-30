@@ -1,0 +1,13 @@
+/// @file version.hpp
+/// @brief The version of logwerk, generated from the project() version in the top-level CMakeLists.txt.
+
+#ifndef LOGW_VERSION_HPP
+#define LOGW_VERSION_HPP
+
+// Deviation (MISRA C++:2023 Rule 19.0.2): the version must be usable in #if.
+#define LOGW_VERSION_MAJOR @PROJECT_VERSION_MAJOR@
+#define LOGW_VERSION_MINOR @PROJECT_VERSION_MINOR@
+#define LOGW_VERSION_PATCH @PROJECT_VERSION_PATCH@
+#define LOGW_VERSION_STRING "@PROJECT_VERSION@"
+
+#endif  // LOGW_VERSION_HPP

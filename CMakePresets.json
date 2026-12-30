@@ -1,0 +1,170 @@
+{
+    "version": 3,
+    "cmakeMinimumRequired": { "major": 3, "minor": 21, "patch": 0 },
+    "configurePresets": [
+        {
+            "name": "base",
+            "hidden": true,
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build/${presetName}"
+        },
+        {
+            "name": "linux",
+            "hidden": true,
+            "inherits": "base",
+            "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" }
+        },
+        {
+            "name": "msvc",
+            "hidden": true,
+            "inherits": "base",
+            "description": "MSVC (cl.exe) for x64; run from a Developer Command Prompt or PowerShell for VS 2022, or through scripts/build-msvc.bat",
+            "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
+            "architecture": { "value": "x64", "strategy": "external" },
+            "toolset": { "value": "host=x64", "strategy": "external" },
+            "cacheVariables": { "CMAKE_CXX_COMPILER": "cl" }
+        },
+        {
+            "name": "gcc-debug",
+            "inherits": "linux",
+            "cacheVariables": { "CMAKE_CXX_COMPILER": "g++", "CMAKE_BUILD_TYPE": "Debug" }
+        },
+        {
+            "name": "gcc-release",
+            "inherits": "linux",
+            "cacheVariables": { "CMAKE_CXX_COMPILER": "g++", "CMAKE_BUILD_TYPE": "RelWithDebInfo" }
+        },
+        {
+            "name": "linux-32",
+            "hidden": true,
+            "inherits": "linux",
+            "description": "32-bit x86 Linux on a 64-bit host (gcc -m32; needs g++-multilib and glibc 2.34 or later); no GUI",
+            "cacheVariables": {
+                "CMAKE_CXX_COMPILER": "g++",
+                "CMAKE_C_COMPILER": "gcc",
+                "CMAKE_CXX_FLAGS": "-m32",
+                "CMAKE_C_FLAGS": "-m32",
+                "CMAKE_EXE_LINKER_FLAGS": "-m32",
+                "CMAKE_SHARED_LINKER_FLAGS": "-m32",
+                "LOGW_BUILD_GUI": "OFF"
+            }
+        },
+        {
+            "name": "gcc-debug-32",
+            "inherits": "linux-32",
+            "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
+        },
+        {
+            "name": "gcc-release-32",
+            "inherits": "linux-32",
+            "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo" }
+        },
+        {
+            "name": "clang-debug",
+            "inherits": "linux",
+            "cacheVariables": { "CMAKE_CXX_COMPILER": "clang++", "CMAKE_BUILD_TYPE": "Debug" }
+        },
+        {
+            "name": "clang-release",
+            "inherits": "linux",
+            "cacheVariables": { "CMAKE_CXX_COMPILER": "clang++", "CMAKE_BUILD_TYPE": "RelWithDebInfo" }
+        },
+        {
+            "name": "asan",
+            "inherits": "linux",
+            "description": "AddressSanitizer and UndefinedBehaviorSanitizer",
+            "cacheVariables": {
+                "CMAKE_CXX_COMPILER": "clang++",
+                "CMAKE_BUILD_TYPE": "Debug",
+                "TAKT_SANITIZER": "address,undefined"
+            }
+        },
+        {
+            "name": "tsan",
+            "inherits": "linux",
+            "description": "ThreadSanitizer (for code that uses threads)",
+            "cacheVariables": {
+                "CMAKE_CXX_COMPILER": "clang++",
+                "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+                "TAKT_SANITIZER": "thread"
+            }
+        },
+        {
+            "name": "tidy",
+            "inherits": "linux",
+            "description": "clang-tidy on logwerk's own targets (.clang-tidy makes every warning an error)",
+            "cacheVariables": {
+                "CMAKE_CXX_COMPILER": "clang++",
+                "CMAKE_BUILD_TYPE": "Debug",
+                "LOGW_ENABLE_CLANG_TIDY": "ON"
+            }
+        },
+        {
+            "name": "msvc-debug",
+            "inherits": "msvc",
+            "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
+        },
+        {
+            "name": "msvc-release",
+            "inherits": "msvc",
+            "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo" }
+        },
+        {
+            "name": "msvc-asan",
+            "inherits": "msvc",
+            "description": "AddressSanitizer",
+            "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo", "TAKT_SANITIZER": "address" }
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "linux",
+            "hidden": true,
+            "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" }
+        },
+        {
+            "name": "windows",
+            "hidden": true,
+            "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" }
+        },
+        { "name": "gcc-debug", "inherits": "linux", "configurePreset": "gcc-debug" },
+        { "name": "gcc-release", "inherits": "linux", "configurePreset": "gcc-release" },
+        { "name": "gcc-debug-32", "inherits": "linux", "configurePreset": "gcc-debug-32" },
+        { "name": "gcc-release-32", "inherits": "linux", "configurePreset": "gcc-release-32" },
+        { "name": "clang-debug", "inherits": "linux", "configurePreset": "clang-debug" },
+        { "name": "clang-release", "inherits": "linux", "configurePreset": "clang-release" },
+        { "name": "asan", "inherits": "linux", "configurePreset": "asan" },
+        { "name": "tsan", "inherits": "linux", "configurePreset": "tsan" },
+        { "name": "tidy", "inherits": "linux", "configurePreset": "tidy" },
+        { "name": "msvc-debug", "inherits": "windows", "configurePreset": "msvc-debug" },
+        { "name": "msvc-release", "inherits": "windows", "configurePreset": "msvc-release" },
+        { "name": "msvc-asan", "inherits": "windows", "configurePreset": "msvc-asan" }
+    ],
+    "testPresets": [
+        { "name": "base", "hidden": true, "output": { "outputOnFailure": true } },
+        {
+            "name": "linux",
+            "hidden": true,
+            "inherits": "base",
+            "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" }
+        },
+        {
+            "name": "windows",
+            "hidden": true,
+            "inherits": "base",
+            "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" }
+        },
+        { "name": "gcc-debug", "inherits": "linux", "configurePreset": "gcc-debug" },
+        { "name": "gcc-release", "inherits": "linux", "configurePreset": "gcc-release" },
+        { "name": "gcc-debug-32", "inherits": "linux", "configurePreset": "gcc-debug-32" },
+        { "name": "gcc-release-32", "inherits": "linux", "configurePreset": "gcc-release-32" },
+        { "name": "clang-debug", "inherits": "linux", "configurePreset": "clang-debug" },
+        { "name": "clang-release", "inherits": "linux", "configurePreset": "clang-release" },
+        { "name": "asan", "inherits": "linux", "configurePreset": "asan" },
+        { "name": "tsan", "inherits": "linux", "configurePreset": "tsan" },
+        { "name": "tidy", "inherits": "linux", "configurePreset": "tidy" },
+        { "name": "msvc-debug", "inherits": "windows", "configurePreset": "msvc-debug" },
+        { "name": "msvc-release", "inherits": "windows", "configurePreset": "msvc-release" },
+        { "name": "msvc-asan", "inherits": "windows", "configurePreset": "msvc-asan" }
+    ]
+}
