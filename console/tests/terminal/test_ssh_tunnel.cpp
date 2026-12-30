@@ -108,14 +108,13 @@ public:
 #endif
         // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): the option's bytes.
         static_cast<void>(::setsockopt(socket_, SOL_SOCKET, SO_RCVTIMEO, reinterpret_cast<const char*>(&timeout),
-                                       static_cast<socklen_t>(sizeof(timeout))));
+                                       socklen_t{sizeof(timeout)}));
         sockaddr_in address{};
         address.sin_family = AF_INET;
         address.sin_port = htons(port);
         address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
         // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): the generic address.
-        return ::connect(socket_, reinterpret_cast<const sockaddr*>(&address),
-                         static_cast<socklen_t>(sizeof(address))) == 0;
+        return ::connect(socket_, reinterpret_cast<const sockaddr*>(&address), socklen_t{sizeof(address)}) == 0;
     }
 
     bool send(const std::string_view bytes) {

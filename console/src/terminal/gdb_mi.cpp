@@ -1,5 +1,6 @@
 // gdb_mi.hpp: gdb's machine interface read a line at a time. Text only.
 #include "logw/terminal/gdb_mi.hpp"
+#include "takt/numeric/integer.hpp"
 
 #include <array>
 #include <cstddef>
@@ -294,7 +295,7 @@ private:
         MiNode node{};
         node.kind = kind;
         node.name.assign(name);
-        index = static_cast<std::uint32_t>(record_.nodes.size());
+        index = takt::saturating_narrow<std::uint32_t>(record_.nodes.size());
         record_.nodes.push_back(std::move(node));
         link_node(index);
         return takt::Status::kOk;

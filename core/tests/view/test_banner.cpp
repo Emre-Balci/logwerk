@@ -62,7 +62,7 @@ void check_banner(const logw::Banner& banner, const std::vector<std::string>& ex
     }
     CHECK(banner.columns == expected_columns);
     CHECK(banner.size().columns == expected_columns);
-    CHECK(banner.size().rows == static_cast<std::uint32_t>(expected_lines.size()));
+    CHECK(std::size_t{banner.size().rows} == expected_lines.size());
 }
 
 void check_parse(const std::string_view text, const std::vector<std::string>& expected_lines,
